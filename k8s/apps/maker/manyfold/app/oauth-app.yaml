@@ -9,6 +9,8 @@ spec:
     name: sso
     namespace: sso
   origin: https://manyfold.siron.casa
+  # Manyfold 0.154.4 does not send a PKCE challenge.
+  allowInsecureClientDisablePkce: true
   redirectUrl:
     - https://manyfold.siron.casa/users/auth/openid_connect/callback
   scopeMap:

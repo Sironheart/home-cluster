@@ -1,0 +1,25 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-printer
+spec:
+  endpointSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values:
+          - manyfold
+          - moonraker-obico
+  # Adding this allowance must not isolate otherwise unrestricted workloads.
+  enableDefaultDeny:
+    egress: false
+  egress:
+    - toCIDR:
+        - 192.168.1.19/32
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+            - port: "8080"
+              protocol: TCP

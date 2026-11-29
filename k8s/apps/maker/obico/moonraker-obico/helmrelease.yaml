@@ -1,0 +1,97 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: moonraker-obico
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: default
+  values:
+    defaultExternalSecretStoreRef:
+      kind: ClusterSecretStore
+      name: onepassword
+    externalSecrets:
+      credentials:
+        target:
+          name: moonraker-obico-secret
+          deletionPolicy: Retain
+          template:
+            data:
+              moonraker-obico.cfg: |
+                [server]
+                url = http://obico-server.maker.svc.cluster.local:3334
+                auth_token = {{ .moonraker_auth_token }}
+
+                [moonraker]
+                host = 192.168.1.19
+                port = 80
+
+                [webcam]
+                snapshot_url = http://192.168.1.19:8080/snapshot
+                stream_url = http://192.168.1.19:8080/stream
+                stream_mode = mjpeg_webrtc
+                target_fps = 10
+
+                [logging]
+                path = /opt/printer_data/logs/moonraker-obico.log
+                level = INFO
+
+                [tunnel]
+                dest_host = 192.168.1.19
+                dest_port = 80
+        dataFrom:
+          - extract:
+              key: obico
+    controllers:
+      moonraker-obico:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/thespaghettidetective/moonraker-obico
+              tag: v2.2.8@sha256:fca14f63809837f35ae85f222dbd397bf81a70b6affdd78740ca746c630663d1
+            command:
+              - /opt/venv/bin/python
+            args:
+              - -m
+              - moonraker_obico.app
+              - -c
+              - /opt/printer_data/config/moonraker-obico.cfg
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 25m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+    persistence:
+      config:
+        type: secret
+        name: moonraker-obico-secret
+        globalMounts:
+          - path: /opt/printer_data/config
+            readOnly: true
+      logs:
+        type: emptyDir
+        globalMounts:
+          - path: /opt/printer_data/logs
+      janus-runtime:
+        type: emptyDir
+        globalMounts:
+          - path: /opt/moonraker-obico/moonraker_obico/bin/janus/runtime
+      tmp:
+        type: emptyDir
