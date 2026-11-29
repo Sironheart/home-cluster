@@ -49,11 +49,35 @@ spec:
       moonraker-obico:
         annotations:
           reloader.stakater.com/auto: "true"
-        containers:
-          app:
-            image:
+        initContainers:
+          copy-agent:
+            image: &agent-image
               repository: ghcr.io/thespaghettidetective/moonraker-obico
               tag: v2.2.8@sha256:fca14f63809837f35ae85f222dbd397bf81a70b6affdd78740ca746c630663d1
+            command:
+              - /bin/sh
+              - -ec
+              - |
+                cp /opt/moonraker-obico/moonraker_obico/moonraker_conn.py \
+                   /opt/moonraker-obico/moonraker_obico/webcam_stream.py /patched/
+            securityContext: &restricted
+              allowPrivilegeEscalation: false
+              capabilities: { drop: ["ALL"] }
+          patch-agent:
+            image:
+              repository: docker.io/library/busybox
+              tag: 1.38.0
+            command:
+              - /bin/sh
+              - -ec
+              - |
+                cd /patched
+                sha256sum -c /patches/source.sha256
+                patch -p1 < /patches/offline.patch
+            securityContext: *restricted
+        containers:
+          app:
+            image: *agent-image
             command:
               - /opt/venv/bin/python
             args:
@@ -61,9 +85,7 @@ spec:
               - moonraker_obico.app
               - -c
               - /opt/printer_data/config/moonraker-obico.cfg
-            securityContext:
-              allowPrivilegeEscalation: false
-              capabilities: { drop: ["ALL"] }
+            securityContext: *restricted
             resources:
               requests:
                 cpu: 25m
@@ -82,9 +104,34 @@ spec:
       config:
         type: secret
         name: moonraker-obico-secret
-        globalMounts:
-          - path: /opt/printer_data/config
-            readOnly: true
+        advancedMounts:
+          moonraker-obico:
+            app:
+              - path: /opt/printer_data/config
+                readOnly: true
+      patches:
+        type: configMap
+        name: moonraker-obico-patch
+        advancedMounts:
+          moonraker-obico:
+            patch-agent:
+              - path: /patches
+                readOnly: true
+      patched-code:
+        type: emptyDir
+        advancedMounts:
+          moonraker-obico:
+            copy-agent:
+              - path: /patched
+            patch-agent:
+              - path: /patched
+            app:
+              - path: /opt/moonraker-obico/moonraker_obico/moonraker_conn.py
+                subPath: moonraker_conn.py
+                readOnly: true
+              - path: /opt/moonraker-obico/moonraker_obico/webcam_stream.py
+                subPath: webcam_stream.py
+                readOnly: true
       logs:
         type: emptyDir
         globalMounts:

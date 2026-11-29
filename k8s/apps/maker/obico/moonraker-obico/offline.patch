@@ -1,0 +1,38 @@
+--- a/moonraker_conn.py
++++ b/moonraker_conn.py
+@@ -286,7 +286,9 @@
+                                     header=header,
+                                     on_ws_msg=on_message,
+                                     on_ws_open=on_mr_ws_open,
+-                                    on_ws_close=on_mr_ws_close,)
++                                    on_ws_close=on_mr_ws_close,
++                                    ping_interval=10,
++                                    ping_timeout=5,)
+ 
+                         self.klippy_ready.wait()
+                         _logger.info('Klippy ready')
+--- a/webcam_stream.py
++++ b/webcam_stream.py
+@@ -390,6 +390,7 @@
+             self.mjpeg_sock_list.append(mjpeg_sock)
+ 
+             last_frame_sent = 0
++            jpeg_backoff = ExpoBackoff(60)
+ 
+             while True:
+                 if self.shutting_down:
+@@ -403,10 +404,14 @@
+                     jpg = capture_jpeg(webcam)
+                 except Exception as e:
+                     _logger.warning('Failed to capture jpeg - ' + redact_text(e))
++                    jpeg_backoff.more(e)
++                    continue
+ 
+                 if not jpg:
++                    jpeg_backoff.more('No JPEG frame received')
+                     continue
+ 
++                jpeg_backoff.reset()
+                 encoded = base64.b64encode(jpg)
+                 mjpeg_sock.sendto(bytes('\r\n{}:{}\r\n'.format(len(encoded), len(jpg)), 'utf-8'), (JANUS_SERVER, mjpeg_dataport)) # simple header format for client to recognize
+                 for chunk in [encoded[i:i+1400] for i in range(0, len(encoded), 1400)]:
