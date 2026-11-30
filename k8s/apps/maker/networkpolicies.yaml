@@ -5,12 +5,8 @@ metadata:
   name: allow-printer
 spec:
   endpointSelector:
-    matchExpressions:
-      - key: app.kubernetes.io/name
-        operator: In
-        values:
-          - manyfold
-          - moonraker-obico
+    matchLabels:
+      app.kubernetes.io/name: moonraker-obico
   # Adding this allowance must not isolate otherwise unrestricted workloads.
   enableDefaultDeny:
     egress: false

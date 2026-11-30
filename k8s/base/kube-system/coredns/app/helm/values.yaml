@@ -28,8 +28,6 @@ servers:
       - name: ready
       - name: rewrite
         parameters: name substring sso.siron.casa external.network.svc.cluster.local
-      - name: rewrite
-        parameters: name exact manyfold.siron.casa internal.network.svc.cluster.local
       - name: forward
         parameters: internal.siron.casa 192.168.1.1
       - name: kubernetes

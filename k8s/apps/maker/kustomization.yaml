@@ -4,7 +4,7 @@ kind: Kustomization
 namespace: maker
 resources:
   - ./networkpolicies.yaml
-  - ./manyfold/ks.yaml
+  - ./mesh-organiser/ks.yaml
   - ./obico/ks.yaml
   - ./spoolman/ks.yaml
 components:
