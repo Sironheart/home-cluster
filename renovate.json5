@@ -43,6 +43,14 @@
       versioning: "regex:^(?:(?<compatibility>pg\\d+)-v)?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
     },
     {
+      // A major bump triggers CNPG's in-place pg_upgrade, which fails while any preloaded
+      // extension (vchord, timescaledb) has no image for the new major. Raise once they do.
+      description: "Hold PostgreSQL major until all cluster extensions ship images for it",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/cloudnative-pg/postgresql"],
+      allowedVersions: "<19",
+    },
+    {
       // Tags are <LanguageTool major>.<minor>-<image build>; docker versioning would treat the build as a compatibility suffix.
       description: "Use LanguageTool image build number as patch",
       matchDatasources: ["docker"],
