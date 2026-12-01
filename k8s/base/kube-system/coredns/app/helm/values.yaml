@@ -27,7 +27,7 @@ servers:
           lameduck 5s
       - name: ready
       - name: rewrite
-        parameters: name substring sso.siron.casa external.network.svc.cluster.local
+        parameters: name substring sso.siron.casa external.network.svc.cluster.local answer auto
       - name: forward
         parameters: internal.siron.casa 192.168.1.1
       - name: kubernetes
