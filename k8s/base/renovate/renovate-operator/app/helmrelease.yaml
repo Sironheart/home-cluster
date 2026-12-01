@@ -40,6 +40,7 @@ spec:
     externalKeyValueStore:
       existingSecret:
         name: renovate-redis-cache
+        urlKey: valkey-url
 
     webhook:
       enabled: true
