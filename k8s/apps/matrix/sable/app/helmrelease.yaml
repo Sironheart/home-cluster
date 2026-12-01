@@ -18,7 +18,7 @@ spec:
           app:
             image:
               repository: git.sable.moe/sableclient/sable-next
-              tag: 26.11.5
+              tag: 26.11.6
             probes:
               liveness: &probes
                 enabled: true
