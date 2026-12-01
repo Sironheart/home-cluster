@@ -32,7 +32,7 @@ spec:
           app:
             image:
               repository: ghcr.io/tanguille/mesh-organiser
-              tag: v5.1.4
+              tag: v5.2.0
             env:
               APP_CONFIG_PATH: /cfg/config.json
               LOCAL_ACCOUNT_PASSWORD:
