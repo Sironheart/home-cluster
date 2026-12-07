@@ -14,7 +14,7 @@ helmDefaults:
 releases:
   - name: cloudflare-dns
     namespace: network
-    chart: oci://ghcr.io/home-operations/charts-mirror/external-dns
+    chart: oci://registry.k8s.io/external-dns/charts/external-dns
     version: 1.24.0
     # The chart's values schema requires policy, even for a CRD-only render.
     values:
