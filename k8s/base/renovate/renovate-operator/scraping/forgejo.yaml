@@ -7,7 +7,7 @@ spec:
   discoveryFilters:
     - sironheart/*
   discoverTopics: [renovate]
-  image: renovate/renovate:45.23.2
+  image: renovate/renovate:45.25.3
   parallelism: 2
   schedule: H H/4 * * *
   secretRef: forgejo-renovate
