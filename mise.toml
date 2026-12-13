@@ -55,7 +55,7 @@ flux2 = "2.10.2"
 # Kubernetes
 helm = "4.3.3"
 helmfile = "1.8.7"
-kubectl = "1.37.3"
+kubectl = "1.37.4"
 kustomize = "5.8.3"
 
 # Talos
