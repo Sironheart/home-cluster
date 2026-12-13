@@ -36,7 +36,7 @@ spec:
           pgadmin:
             image:
               repository: dpage/pgadmin4
-              tag: "9.19"
+              tag: "9.20"
             # The entrypoint only imports servers for the internal default user, but
             # SSL client files of a shared server are never passed to other users.
             # Import the server as owned by the OAuth user instead.
