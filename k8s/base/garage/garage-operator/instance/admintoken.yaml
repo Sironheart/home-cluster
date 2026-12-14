@@ -1,0 +1,11 @@
+---
+apiVersion: garage.rajsingh.info/v1beta1
+kind: GarageAdminToken
+metadata:
+  name: garage-admin-token
+spec:
+  clusterRef:
+    name: garage
+  secretTemplate:
+    tokenKey: admin-token
+    includeEndpoint: false

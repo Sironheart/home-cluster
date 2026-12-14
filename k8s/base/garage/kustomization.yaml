@@ -8,3 +8,4 @@ replacements:
   - path: ../../components/replacements/ks.yaml
 resources:
   - ./garage-operator/ks.yaml
+  - ./s3manager/ks.yaml
