@@ -23,7 +23,7 @@ spec:
           gts:
             image:
               repository: docker.io/superseriousbusiness/gotosocial
-              tag: "0.22.3"
+              tag: "0.22.5"
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
