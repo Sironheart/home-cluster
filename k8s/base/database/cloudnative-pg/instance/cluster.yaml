@@ -59,7 +59,7 @@ spec:
         ld_library_path:
           - system
         image:
-          reference: ghcr.io/cloudnative-pg/postgis-extension:3.7.0-18-trixie@sha256:20b2fcb8e2c82f8e501d4433979094c5fbb557afab1eaa3e2cc3095ac85ff0aa
+          reference: ghcr.io/cloudnative-pg/postgis-extension:3.7.0-18-trixie@sha256:332826bf3e7c4a25c053989dc3318810d2121b1f69b3c41e9e9dc387c8331ad1
 
       - name: pgvector
         image:
