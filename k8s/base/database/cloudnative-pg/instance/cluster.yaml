@@ -63,7 +63,7 @@ spec:
 
       - name: pgvector
         image:
-          reference: ghcr.io/cloudnative-pg/pgvector:0.8.7-18-trixie@sha256:a943e7dedbcbc5719b650364534351e2c8de667c779b7930dad90870b7175152
+          reference: ghcr.io/cloudnative-pg/pgvector:1.0.0-18-trixie@sha256:5edc0bfe661e612fab36a62f727eb97a97718ccc654a5af2e11440e10839c4bc
 
       - name: vchord
         image:
