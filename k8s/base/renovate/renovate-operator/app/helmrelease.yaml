@@ -55,3 +55,8 @@ spec:
         enabled: true
       dashboard:
         enabled: true
+        grafanaDashboard:
+          allowCrossNamespaceImport: true
+          instanceSelector:
+            matchLabels:
+              instance: grafana
