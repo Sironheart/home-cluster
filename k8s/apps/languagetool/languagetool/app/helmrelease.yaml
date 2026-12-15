@@ -19,7 +19,7 @@ spec:
           models:
             image: &image
               repository: meyay/languagetool
-              tag: 6.8-15
+              tag: 6.8-16
             env:
               CONTAINER_MODE: download-only
               download_ngrams_for_langs: en,de
