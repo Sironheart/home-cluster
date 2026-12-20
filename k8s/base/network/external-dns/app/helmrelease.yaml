@@ -96,6 +96,8 @@ spec:
           httpGet:
             path: /readyz
           initialDelaySeconds: 10
+    extraArgs:
+      - --exclude-target-net=::/0
     triggerLoopOnEvent: true
     policy: sync
     sources:
