@@ -6,7 +6,7 @@ metadata:
 spec:
   interval: 1h
   ref:
-    tag: 0.13.4
+    tag: 0.14.0
   url: oci://ghcr.io/immich-app/immich-charts/immich
   verify:
     provider: cosign
