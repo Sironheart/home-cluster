@@ -96,7 +96,7 @@ spec:
           chrome:
             image:
               repository: docker.io/chromedp/headless-shell
-              tag: 161.0.8198.0
+              tag: 161.0.8212.0
             args:
               - --hide-scrollbars
               - --disable-gpu
