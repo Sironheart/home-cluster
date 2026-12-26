@@ -23,6 +23,7 @@ spec:
     name: spegel
   values:
     spegel:
+      containerdMirrorAdd: false
       containerdRegistryConfigPath: /etc/cri/conf.d/hosts
     serviceMonitor:
       enabled: true
