@@ -9,14 +9,3 @@ spec:
   parentRefs:
     - name: external
       namespace: network
-  rules:
-    - backendRefs:
-        - kind: Service
-          name: forgejo-anubis
-          port: 80
-      matches:
-        - path:
-            type: PathPrefix
-            value: /
-      timeouts:
-        request: 300s

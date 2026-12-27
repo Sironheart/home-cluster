@@ -27,6 +27,7 @@ spec:
       APP: forgejo
       KOPIUR_CAPACITY: 20Gi
       DRAGONFLY_REPLICAS: "1"
+      ANUBIS_DOMAIN: forgejo.siron.casa
       ANUBIS_TARGET: http://forgejo-http:3000
   prune: true
   sourceRef:

@@ -18,7 +18,11 @@ spec:
         refreshInterval: 1h
         target:
           name: ${APP}-anubis-key
+          creationPolicy: Owner
           deletionPolicy: Retain
+          template:
+            data:
+              ED25519_PRIVATE_KEY_HEX: '{{ printf "%s-${APP}" .ED25519_PRIVATE_KEY_HEX | sha256sum }}'
         data:
           - secretKey: ED25519_PRIVATE_KEY_HEX
             remoteRef:
@@ -32,11 +36,42 @@ spec:
         ingress:
           - fromEntities:
               - host
-      # This policy selects all endpoints and explicitly keeps both directions default-deny.
+      anubis:
+        type: cilium
+        controller: anubis
+        ingress:
+          - fromEndpoints:
+              - matchLabels:
+                  io.kubernetes.pod.namespace: network
+                  gateway.envoyproxy.io/owning-gateway-name: external
+            toPorts:
+              - ports:
+                  - port: "8080"
+                    protocol: TCP
+          - fromEndpoints:
+              - matchLabels:
+                  io.kubernetes.pod.namespace: observability
+            toPorts:
+              - ports:
+                  - port: "9090"
+                    protocol: TCP
+          - fromEntities:
+              - remote-node
+              - health
+        egress:
+          - toEndpoints:
+              - {}
+          - toEntities:
+              - kube-apiserver
+      # Cilium combines allow rules, so broader ingress grants must exclude Anubis.
       allow-same-namespace:
         type: cilium
         forceRename: allow-same-namespace
-        endpointSelector: {}
+        endpointSelector: &otherPods
+          matchExpressions:
+            - key: app.kubernetes.io/instance
+              operator: NotIn
+              values: ["${APP}-anubis"]
         enableDefaultDeny:
           ingress: true
           egress: true
@@ -64,7 +99,7 @@ spec:
       allow-apiserver:
         type: cilium
         forceRename: allow-apiserver
-        endpointSelector: {}
+        endpointSelector: *otherPods
         ingress:
           - fromEntities:
               - kube-apiserver
@@ -74,7 +109,7 @@ spec:
       allow-metrics-scrape:
         type: cilium
         forceRename: allow-metrics-scrape
-        endpointSelector: {}
+        endpointSelector: *otherPods
         ingress:
           - fromEndpoints:
               - matchLabels:
@@ -82,7 +117,7 @@ spec:
       allow-gateway:
         type: cilium
         forceRename: allow-gateway
-        endpointSelector: {}
+        endpointSelector: *otherPods
         ingress:
           - fromEndpoints:
               - matchLabels:
@@ -124,18 +159,22 @@ spec:
               tag: v1.29.1@sha256:077444e53e9b6b92ed8c6a71074b5327911109a6a8e1c87b57aa8ef03919f76d
             env:
               BIND: ":8080"
-              DIFFICULTY: '${ANUBIS_DIFFICULTY:="4"}'
+              COOKIE_PARTITIONED: "false"
+              COOKIE_SAME_SITE: Lax
               ED25519_PRIVATE_KEY_HEX:
                 valueFrom:
                   secretKeyRef:
                     name: ${APP}-anubis-key
                     key: ED25519_PRIVATE_KEY_HEX
+              FORCED_LANGUAGE: en
+              # Safari can switch between IPv4 and IPv6 within a single page load.
+              JWT_RESTRICTION_HEADER: User-Agent
               METRICS_BIND: ":9090"
-              OG_EXPIRY_TIME: "24h"
-              OG_PASSTHROUGH: "true"
+              OG_PASSTHROUGH: "false"
               POLICY_FNAME: "/etc/anubis/policy.yaml"
+              REDIRECT_DOMAINS: "${ANUBIS_DOMAIN}"
               SERVE_ROBOTS_TXT: "true"
-              TARGET: "${ANUBIS_TARGET:=http://${ANUBIS_SERVICE:=${APP}}:${ANUBIS_PORT:=80}}"
+              TARGET: "${ANUBIS_TARGET}"
             probes:
               liveness:
                 enabled: true
@@ -146,7 +185,6 @@ spec:
                       - "anubis"
                       - "--healthcheck"
                   initialDelaySeconds: 1
-                  periodSeconds: 10
               readiness:
                 enabled: true
                 custom: true
@@ -159,11 +197,12 @@ spec:
                   periodSeconds: 5
             resources:
               requests:
-                memory: 64Mi
+                memory: 128Mi
               limits:
-                memory: 256Mi
+                memory: 512Mi
             securityContext:
               allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
               capabilities:
                 drop:
                   - ALL
@@ -175,29 +214,117 @@ spec:
 
     configMaps:
       policy:
+        suffix: policy
         data:
           policy.yaml: |-
             bots:
+              # Keep the proxy blocklist ahead of client and path exemptions.
+              - name: deny-scraper-proxies
+                action: DENY
+                remote_addresses:
+                  - 45.61.83.243/32
+                  - 45.142.95.72/32
+                  - 45.142.98.67/32
+                  - 46.28.196.237/32
+                  - 84.39.228.6/32
+                  - 89.37.216.52/32
+                  - 89.223.14.214/32
+                  - 91.192.215.74/32
+                  - 93.114.8.138/32
+                  - 94.176.84.239/32
+                  - 94.176.86.245/32
+                  - 95.214.84.207/32
+                  - 136.242.125.227/32
+                  - 150.129.94.155/32
+                  - 152.39.128.12/32
+                  - 152.39.158.81/32
+                  - 152.39.176.25/32
+                  - 152.39.193.112/32
+                  - 152.39.201.88/32
+                  - 152.39.214.100/32
+                  - 161.123.123.29/32
+                  - 161.123.125.21/32
+                  - 161.123.230.58/32
+                  - 161.129.160.57/32
+                  - 161.129.164.211/32
+                  - 167.234.120.48/32
+                  - 172.98.187.143/32
+                  - 180.149.11.19/32
+                  - 180.149.14.243/32
+                  - 180.149.21.92/32
+                  - 180.149.24.86/32
+                  - 188.212.140.78/32
+                  - 194.156.114.125/32
+                  - 206.204.7.236/32
+                  - 206.204.10.26/32
+                  - 206.204.12.145/32
+                  - 206.204.34.215/32
+                  - 206.204.51.117/32
+                  - 213.188.87.75/32
+                  - 216.194.94.63/32
+              - name: allow-nodeinfo
+                path_regex: ^/(\.well-known|nodeinfo)/
+                action: ALLOW
               - import: (data)/apps/gitea-rss-feeds.yaml
               - import: (data)/clients/git.yaml
               - import: (data)/clients/docker-client.yaml
               - name: allow-api
-                path_regex: ^/api/.*
+                expression: path.startsWith("/api/") && (host != "forgejo.siron.casa" || "Authorization" in headers)
+                action: ALLOW
+              - name: allow-opencode
+                user_agent_regex: (?i)opencode
+                action: ALLOW
+              - name: allow-claude
+                user_agent_regex: (?i)claude-(code|user)|octokit
                 action: ALLOW
               # Static subresources cannot complete an HTML challenge.
               - name: allow-static-assets
-                path_regex: ^/assets/
+                path_regex: ^/(assets/|manifest\.json$)
                 action: ALLOW
               - import: (data)/meta/default-config.yaml
+            thresholds:
+              - name: minimal-suspicion
+                expression: weight <= 0
+                action: ALLOW
+              - name: mild-suspicion
+                expression: weight > 0 && weight < 10
+                action: CHALLENGE
+                challenge:
+                  algorithm: metarefresh
+                  difficulty: 1
+              - name: moderate-suspicion
+                expression: weight >= 10 && weight < 20
+                action: CHALLENGE
+                challenge:
+                  algorithm: fast
+                  difficulty: 2
+              - name: mild-proof-of-work
+                expression: weight >= 20 && weight < 30
+                action: CHALLENGE
+                challenge:
+                  algorithm: fast
+                  difficulty: 4
+              - name: extreme-suspicion
+                expression: weight >= 30
+                action: CHALLENGE
+                challenge:
+                  algorithm: fast
+                  difficulty: 6
+            store:
+              backend: valkey
+              parameters:
+                url: "redis://dragonfly-${APP}:6379/3"
 
     service:
       anubis:
+        controller: anubis
         ports:
           http:
-            port: 80
-            targetPort: 8080
+            port: 8080
+            protocol: HTTP
           metrics:
             port: 9090
+            protocol: HTTP
 
     serviceMonitor:
       app:
@@ -208,7 +335,7 @@ spec:
     persistence:
       policy:
         type: configMap
-        name: ${APP}-anubis
+        identifier: policy
         globalMounts:
           - path: /etc/anubis
             readOnly: true
