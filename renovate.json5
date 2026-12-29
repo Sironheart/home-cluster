@@ -2,7 +2,6 @@
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: [
     "local>home-operations/renovate-presets",
-    "local>home-operations/renovate-presets//apps/cnpg.json5",
     "local>home-operations/renovate-presets//apps/talosFactory.json5",
     "local>home-operations/renovate-presets//apps/grafanaDashboards.json5",
     "local>home-operations/renovate-presets//apps/phanpy.json5",
@@ -37,20 +36,6 @@
       overrideDepName: "mirror.gcr.io/envoyproxy/gateway-helm",
     },
     {
-      description: "Keep VectorChord images compatible with the PostgreSQL major",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["ghcr.io/tensorchord/vchord-scratch"],
-      versioning: "regex:^(?:(?<compatibility>pg\\d+)-v)?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
-    },
-    {
-      // A major bump triggers CNPG's in-place pg_upgrade, which fails while any preloaded
-      // extension (vchord, timescaledb) has no image for the new major. Raise once they do.
-      description: "Hold PostgreSQL major until all cluster extensions ship images for it",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["ghcr.io/cloudnative-pg/postgresql"],
-      allowedVersions: "<19",
-    },
-    {
       // Tags are <LanguageTool major>.<minor>-<image build>; docker versioning would treat the build as a compatibility suffix.
       description: "Use LanguageTool image build number as patch",
       matchDatasources: ["docker"],
@@ -69,6 +54,12 @@
       description: "Disable digest pinning",
       matchPackageNames: ["*"],
       pinDigests: false,
+    },
+    {
+      description: "Review CNPG catalog updates before PostgreSQL rolls out",
+      matchPackageNames: ["ghcr.io/home-operations/cnpg-catalogs/minimal-trixie"],
+      pinDigests: true,
+      automerge: false,
     },
     {
       description: "Auto merge minors and patches after minimumReleaseAge",

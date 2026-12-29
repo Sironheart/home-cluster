@@ -8,7 +8,11 @@ metadata:
 spec:
   instances: 2
 
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie@sha256:4c7059a6c3e560e40347075e8a929c6a62aa3ca87daa0b7d53129f90212de6d5
+  imageCatalogRef:
+    apiGroup: postgresql.cnpg.io
+    kind: ClusterImageCatalog
+    name: home-operations-minimal-trixie
+    major: 18
 
   certificates:
     serverCASecret: postgres-server-cert
@@ -48,32 +52,11 @@ spec:
       - pooler-map pooler-rw all
 
     shared_preload_libraries:
-      - vchord.so
-      - timescaledb
+      - vchord
     parameters:
-      timescaledb.telemetry_level: "off"
       max_connections: "200"
       max_locks_per_transaction: "128"
 
     extensions:
-      - name: postgis
-        ld_library_path:
-          - system
-        image:
-          reference: ghcr.io/cloudnative-pg/postgis-extension:3.7.0-18-trixie@sha256:332826bf3e7c4a25c053989dc3318810d2121b1f69b3c41e9e9dc387c8331ad1
-
       - name: pgvector
-        image:
-          reference: ghcr.io/cloudnative-pg/pgvector:1.0.0-18-trixie@sha256:5edc0bfe661e612fab36a62f727eb97a97718ccc654a5af2e11440e10839c4bc
-
       - name: vchord
-        image:
-          reference: ghcr.io/tensorchord/vchord-scratch:pg18-v1.1.1@sha256:bdea43bed2a414e21bbf71767bf6f0739747ac480b267b51772dc214ac28dcb3
-        dynamic_library_path:
-          - /usr/lib/postgresql/18/lib
-        extension_control_path:
-          - /usr/share/postgresql/18/
-
-      - name: timescaledb
-        image:
-          reference: ghcr.io/shusaan/timescaledb-testing:2.24.0-18-trixie@sha256:dae25c2dde06455214ac5553b51d3ef2d48fe84795c2cfa48c51c6e15877044e
