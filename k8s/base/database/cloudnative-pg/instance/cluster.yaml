@@ -12,7 +12,7 @@ spec:
     apiGroup: postgresql.cnpg.io
     kind: ClusterImageCatalog
     name: home-operations-minimal-trixie
-    major: 18
+    major: 19
 
   certificates:
     serverCASecret: postgres-server-cert
