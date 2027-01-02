@@ -151,7 +151,7 @@ spec:
       securityContext: *nonroot
       image:
         repository: ghcr.io/gabe565/obico/ml-api
-        tag: release@sha256:85fcfa0c099c85be2e4a4702dc317cc69ca1aca2a444ec9a689481209a04cdb7
+        tag: release@sha256:8fd041053d426d25bf7da7e31b3ae19e6ea693536741b58dc87919709028999f
       env:
         DEBUG: "False"
       resources:
