@@ -71,7 +71,7 @@ spec:
           securityContext: *nonroot
       image:
         repository: ghcr.io/gabe565/obico/web
-        tag: release@sha256:481266d748ac0d9060addb072a80a839b1c3bf6bd001520cdd3d6816234c51d4
+        tag: release@sha256:12128b7acab13ceac06c0c0f5c565944ab8d44e03ef531b7a15fe9a7dca20a86
       command:
         - daphne
         - -b
